@@ -11,7 +11,13 @@ Compatível com **TECH ACS** e outros ACS que usam arquivos `file_{KB}KB.bin`.
 - ~500 MB RAM livres + ~500 MB disco para os arquivos de teste
 - Porta **80** liberada no firewall (ou outra via `HTTP_PORT`)
 
-## Instalação rápida
+## Instalação rápida (como root)
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/erickbenezar218/techacs-speedtest-server/main/setup-speedtest-server.sh | bash
+```
+
+Com usuário normal (requer sudo):
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/erickbenezar218/techacs-speedtest-server/main/setup-speedtest-server.sh | sudo bash

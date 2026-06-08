@@ -6,31 +6,40 @@ set -euo pipefail
 MEASURE_ROOT="${MEASURE_ROOT:-/etc/nginx/flash-measure-data}"
 HTTP_PORT="${HTTP_PORT:-80}"
 
+if [[ ${EUID:-$(id -u)} -eq 0 ]]; then
+  SUDO=""
+elif command -v sudo >/dev/null 2>&1; then
+  SUDO="sudo"
+else
+  echo "Erro: execute como root ou instale sudo."
+  exit 1
+fi
+
 echo "==> Instalando nginx..."
 if command -v apt-get >/dev/null 2>&1; then
-  sudo apt-get update -qq
-  sudo apt-get install -y nginx
+  ${SUDO} apt-get update -qq
+  ${SUDO} apt-get install -y nginx curl
 elif command -v yum >/dev/null 2>&1; then
-  sudo yum install -y epel-release || true
-  sudo yum install -y nginx
+  ${SUDO} yum install -y epel-release || true
+  ${SUDO} yum install -y nginx curl
 else
   echo "Distribuição não suportada. Instale nginx manualmente."
   exit 1
 fi
 
 echo "==> Criando arquivos de medição em ${MEASURE_ROOT}..."
-sudo mkdir -p "${MEASURE_ROOT}/tr069"
+${SUDO} mkdir -p "${MEASURE_ROOT}/tr069"
 for i in 1 2 3; do
-  sudo dd if=/dev/urandom of="${MEASURE_ROOT}/file${i}.bin" bs=1M count=50 status=none
+  ${SUDO} dd if=/dev/urandom of="${MEASURE_ROOT}/file${i}.bin" bs=1M count=50 status=none
 done
 
 fileSizes=(512 1920 6400 19200 32000 64000 192000 320000 448000 640000 1920000)
 for size in "${fileSizes[@]}"; do
-  sudo dd if=/dev/urandom of="${MEASURE_ROOT}/tr069/file_${size}KB.bin" bs=1K count="$size" status=none
+  ${SUDO} dd if=/dev/urandom of="${MEASURE_ROOT}/tr069/file_${size}KB.bin" bs=1K count="$size" status=none
 done
 
 echo "==> Configurando nginx..."
-sudo tee /etc/nginx/sites-available/techacs-measure >/dev/null <<EOF
+${SUDO} tee /etc/nginx/sites-available/techacs-measure >/dev/null <<EOF
 server {
   listen ${HTTP_PORT};
   autoindex on;
@@ -52,13 +61,13 @@ server {
 }
 EOF
 
-sudo mkdir -p /etc/nginx/sites-enabled
-sudo ln -sf /etc/nginx/sites-available/techacs-measure /etc/nginx/sites-enabled/techacs-measure
-sudo rm -f /etc/nginx/sites-enabled/default
+${SUDO} mkdir -p /etc/nginx/sites-enabled
+${SUDO} ln -sf /etc/nginx/sites-available/techacs-measure /etc/nginx/sites-enabled/techacs-measure
+${SUDO} rm -f /etc/nginx/sites-enabled/default
 
-sudo nginx -t
-sudo systemctl enable nginx
-sudo systemctl restart nginx
+${SUDO} nginx -t
+${SUDO} systemctl enable nginx
+${SUDO} systemctl restart nginx
 
 SERVER_IP=$(curl -s ifconfig.me 2>/dev/null || hostname -I | awk '{print $1}')
 echo ""
