@@ -14,13 +14,19 @@ Compatível com **TECH ACS** e outros ACS que usam arquivos `file_{KB}KB.bin`.
 ## Instalação rápida (como root)
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/erickbenezar218/techacs-speedtest-server/main/setup-speedtest-server.sh | bash
+curl -fsSL https://cdn.jsdelivr.net/gh/erickbenezar218/techacs-speedtest-server@main/setup-speedtest-server.sh | bash
+```
+
+Alternativa (URL fixa por commit):
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/erickbenezar218/techacs-speedtest-server/ae64232/setup-speedtest-server.sh | bash
 ```
 
 Com usuário normal (requer sudo):
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/erickbenezar218/techacs-speedtest-server/main/setup-speedtest-server.sh | sudo bash
+curl -fsSL https://cdn.jsdelivr.net/gh/erickbenezar218/techacs-speedtest-server@main/setup-speedtest-server.sh | sudo bash
 ```
 
 ## Instalação manual
